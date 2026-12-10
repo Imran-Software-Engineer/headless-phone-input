@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f6f1e7"/>
+  <!-- keypad mark -->
+  <g fill="#161513" opacity=".85">
+    <circle cx="96" cy="84" r="7"/><circle cx="122" cy="84" r="7"/><circle cx="148" cy="84" r="7"/>
+    <circle cx="96" cy="110" r="7"/><circle cx="148" cy="110" r="7"/>
+    <circle cx="122" cy="136" r="7"/>
+  </g>
+  <circle cx="122" cy="110" r="7" fill="#0d7034"/>
+  <text x="176" y="118" font-family="Menlo, Monaco, 'Courier New', monospace" font-size="30" font-weight="700" fill="#161513">headless-phone-input</text>
+  <!-- headline -->
+  <text font-family="Georgia, 'Times New Roman', serif" font-size="76" font-weight="700" fill="#161513">
+    <tspan x="88" y="262">Headless phone input</tspan>
+    <tspan x="88" y="350" fill="#0d7034">for every country</tspan>
+  </text>
+  <text x="90" y="402" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#4a463e">Unstyled. Per-country imports. Strict typing.</text>
+  <!-- input mock with country affix as postfix -->
+  <rect x="88" y="446" width="620" height="92" rx="16" fill="#efe8d9" stroke="#d9d0bd" stroke-width="2"/>
+  <text x="124" y="504" font-family="Helvetica, Arial, sans-serif" font-size="32" fill="#7a7466">Enter Mobile Number</text>
+  <line x1="480" y1="466" x2="480" y2="518" stroke="#d9d0bd" stroke-width="2"/>
+  <rect x="508" y="478" width="52" height="36" rx="5" fill="#0d7034"/>
+  <rect x="522" y="492" width="24" height="3.5" rx="1.7" fill="#f6f1e7"/>
+  <rect x="518" y="500" width="32" height="2.5" rx="1.2" fill="#f6f1e7"/>
+  <path d="M574 492 L592 492 L583 504 Z" fill="#4a463e"/>
+  <text x="606" y="505" font-family="Menlo, Monaco, 'Courier New', monospace" font-size="32" font-weight="700" fill="#161513">+966</text>
+  <!-- install chip -->
+  <rect x="736" y="446" width="376" height="92" rx="16" fill="#1c1a17"/>
+  <text x="764" y="502" font-family="Menlo, Monaco, 'Courier New', monospace" font-size="21" fill="#efe8d9">npm i headless-phone-input</text>
+  <text x="88" y="590" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#4a463e">245 countries · TypeScript · React and vanilla JS · Apache-2.0</text>
+</svg>

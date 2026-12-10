@@ -2,6 +2,16 @@
   "name": "headless-phone-input",
   "version": "0.1.0",
   "description": "Headless phone number input and validation for every country. A tiny, tree-shakeable libphonenumber alternative.",
+  "author": "Muhammad Imran Aslam",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Imran-Software-Engineer/headless-phone-input.git"
+  },
+  "homepage": "https://headless-phone-input.vercel.app/",
+  "bugs": {
+    "url": "https://github.com/Imran-Software-Engineer/headless-phone-input/issues"
+  },
   "main": "./src/index.js",
   "scripts": {
     "build:data": "node scripts/build.mjs",
@@ -26,8 +36,6 @@
     "react",
     "a11y"
   ],
-  "author": "Muhammad Imran Aslam",
-  "license": "Apache-2.0",
   "devDependencies": {
     "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
