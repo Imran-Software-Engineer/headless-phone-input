@@ -87,6 +87,7 @@ const keys = ['valid', 'e164', 'type', 'national', 'international', 'error'] as 
       <a href="#code">{t.nav.code}</a>
       <a href="#faq">{t.nav.faq}</a>
       <a href="https://www.npmjs.com/package/headless-phone-input" rel="noopener">{t.nav.github}</a>
+      <button type="button" class="theme-btn" data-theme-toggle data-to-dark={t.nav.toDark} data-to-light={t.nav.toLight}>{t.nav.toDark}</button>
       <a class="lang" href={t.nav.switchHref} hreflang={lang === 'ar' ? 'en' : 'ar'}>{t.nav.switch}</a>
     </nav>
   </header>
