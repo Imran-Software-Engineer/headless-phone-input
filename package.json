@@ -1,0 +1,86 @@
+{
+  "name": "headless-phone-input",
+  "version": "0.1.0",
+  "description": "Headless phone number input and validation for every country. A tiny, tree-shakeable libphonenumber alternative.",
+  "main": "./src/index.js",
+  "scripts": {
+    "build:data": "node scripts/build.mjs",
+    "test": "node --test test/",
+    "size": "node scripts/size.mjs",
+    "site:dev": "npm run dev --prefix site",
+    "site:build": "npm run build --prefix site"
+  },
+  "keywords": [
+    "phone",
+    "phone-number",
+    "phone-input",
+    "tel",
+    "headless",
+    "validation",
+    "libphonenumber",
+    "e164",
+    "international",
+    "country",
+    "i18n",
+    "unstyled",
+    "react",
+    "a11y"
+  ],
+  "author": "Muhammad Imran Aslam",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "fast-xml-parser": "^5.12.1",
+    "jsdom": "^24.1.3",
+    "libphonenumber-js": "^1.13.18",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "type": "module",
+  "module": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./core": {
+      "types": "./src/index.d.ts",
+      "default": "./src/core.js"
+    },
+    "./dom": {
+      "types": "./src/dom.d.ts",
+      "default": "./src/dom.js"
+    },
+    "./react": {
+      "types": "./src/react.d.ts",
+      "default": "./src/react.js"
+    },
+    "./load": {
+      "types": "./src/load.d.ts",
+      "default": "./src/load.js"
+    },
+    "./calling-codes": "./src/calling-codes.js",
+    "./countries/*": {
+      "types": "./src/countries/*.d.ts",
+      "default": "./src/countries/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "peerDependencies": {
+    "react": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
+}

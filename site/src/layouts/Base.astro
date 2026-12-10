@@ -1,0 +1,80 @@
+---
+import { copy } from '../data/copy'
+import type { Lang } from '../data/copy'
+interface Props { lang: Lang; title?: string; description?: string; path?: string }
+const { lang, title: pageTitle, description: pageDesc, path } = Astro.props
+const t = copy[lang]
+const isDocs = !!path
+const docTitle = pageTitle ?? t.title
+const docDesc = pageDesc ?? t.description
+const canonical = new URL(path ?? (lang === 'ar' ? '/ar/' : '/'), Astro.site).href
+const ld = isDocs ? [{ '@context': 'https://schema.org', '@type': 'TechArticle', headline: docTitle, description: docDesc, inLanguage: 'en', url: canonical }] : [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    name: 'headless-phone-input',
+    description: t.description,
+    programmingLanguage: 'JavaScript',
+    license: 'https://www.apache.org/licenses/LICENSE-2.0',
+    codeRepository: 'https://www.npmjs.com/package/headless-phone-input',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: t.faq.items.map(([q, a]) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  },
+]
+---
+<!doctype html>
+<html lang={t.lang} dir={t.dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{docTitle} | headless-phone-input</title>
+    <meta name="description" content={docDesc} />
+    <link rel="canonical" href={canonical} />
+    {!isDocs && <link rel="alternate" hreflang="en" href={new URL('/', Astro.site).href} />}
+    {!isDocs && <link rel="alternate" hreflang="ar" href={new URL('/ar/', Astro.site).href} />}
+    {!isDocs && <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site).href} />}
+    <meta property="og:title" content={docTitle} />
+    <meta property="og:description" content={docDesc} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23161513'/><circle cx='9' cy='9' r='2.6' fill='%23f6f1e7'/><circle cx='16' cy='9' r='2.6' fill='%23f6f1e7'/><circle cx='23' cy='9' r='2.6' fill='%23f6f1e7'/><circle cx='9' cy='16' r='2.6' fill='%23f6f1e7'/><circle cx='16' cy='16' r='2.6' fill='%2330c060'/><circle cx='23' cy='16' r='2.6' fill='%23f6f1e7'/><circle cx='16' cy='23' r='2.6' fill='%23f6f1e7'/></svg>" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </head>
+  <body>
+    <slot />
+    <script is:inline>document.querySelectorAll('[data-year]').forEach(function (e) { e.textContent = new Date().getFullYear() })</script>
+  </body>
+</html>
+<style is:global>
+  :root {
+    --paper: #f6f1e7; --paper-2: #efe8d9; --ink: #161513; --ink-2: #4a463e; --line: #d9d0bd;
+    --green: #0d7034; --green-bg: #dff3e5; --red: #b3321f; --red-bg: #f8e1dc; --amber: #c27a0a;
+    --code-bg: #1c1a17; --code-ink: #efe8d9;
+    --display: ui-serif, 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', sans-serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #14130f; --paper-2: #1d1b16; --ink: #f1ebdd; --ink-2: #b7b0a0; --line: #38342b;
+      --green: #4cc97b; --green-bg: #14301f; --red: #ff8a73; --red-bg: #3a1b15; --amber: #e8a53c;
+      --code-bg: #0c0b09; --code-ink: #efe8d9;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.12; letter-spacing: -0.01em; margin: 0; }
+  :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>

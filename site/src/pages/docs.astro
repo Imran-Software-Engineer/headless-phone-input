@@ -1,0 +1,418 @@
+---
+import Base from '../layouts/Base.astro'
+import Code from '../components/Code.astro'
+
+type Row = string[]
+const toc = [
+  ['install', 'Install'],
+  ['quick-start', 'Quick start'],
+  ['countries', 'Countries'],
+  ['options', 'Options (props)'],
+  ['methods', 'Methods'],
+  ['state', 'State'],
+  ['dom', 'DOM adapter'],
+  ['react', 'React hook'],
+  ['strict', 'Strict typing'],
+  ['country-display', 'Country prefix / postfix'],
+  ['core', 'Core functions'],
+  ['accessibility', 'Accessibility'],
+  ['rtl', 'RTL and i18n'],
+  ['data', 'Data and updates'],
+  ['limits', 'Limits and not yet'],
+]
+
+const optionRows: Row[] = [
+  ['countries', 'CountryData[]', 'required', 'The country modules you imported. At least one, otherwise it throws. Pass every region that shares a calling code you support, e.g. US and CA.'],
+  ['defaultCountry', 'string', 'first country', 'Region id (for example "SA") used when the user types a number without +code. An unknown id falls back to the first country.'],
+  ['value', 'string', '""', 'Initial value, E.164 or national. It is formatted and validated immediately.'],
+  ['locale', 'string', '"en"', 'Language for country names from countryOptions() and getCountry(), via Intl.DisplayNames.'],
+  ['strict', 'boolean', 'false', 'Refuse input that can never become a valid number. See Strict typing.'],
+  ['onChange', '(state) => void', '-', 'Called after every accepted change, including setCountry(). Not called when input is blocked.'],
+  ['onBlock', '({ attempted, value }) => void', '-', 'Called when strict mode rejects input. attempted is what the user tried, value is what the field kept.'],
+]
+const methodRows: Row[] = [
+  ['getState()', 'FieldState', 'The current state. See State.'],
+  ['isValid()', 'boolean', 'true when the current value is a valid number for its country. Call it on submit or blur; the package draws no tick or error for you.'],
+  ['getCountry()', '{ id, name, flag, dial }', 'The country in effect. It follows a typed +code, so typing +44 switches it to GB. Use it for your prefix or postfix.'],
+  ['setValue(raw, caret?)', '{ value, caret, blocked? }', 'Feed what the user typed or pasted. Returns the formatted text and where to put the caret. blocked is true when strict mode kept the old value.'],
+  ['setCountry(id)', 'string | undefined', 'Switch the country (for your own dropdown). Reformats the current value and returns it. An unknown id is ignored and returns undefined.'],
+  ['setStrict(on)', 'void', 'Turn strict typing on or off at runtime.'],
+  ['setTouched(touched = true)', 'void', 'Mark the field as visited. Call it on blur. Until then getInputProps() does not set aria-invalid (the DOM adapter and React hook do this for you).'],
+  ['countryOptions()', '{ id, name, dial, flag }[]', 'Your countries, with names in the locale, sorted by name. Use it to build a picker.'],
+  ['subscribe(fn)', '() => void', 'Listen to state changes. Returns an unsubscribe function.'],
+  ['getInputProps()', 'object', 'Attributes for your own input: type "tel", inputMode "tel", autoComplete "tel", value, aria-invalid (only after touched, only when there is an error and the field is not empty) and data-valid.'],
+]
+const stateRows: Row[] = [
+  ['value', 'string', 'The formatted text to show in the input.'],
+  ['country', 'string | null', 'Country in effect (follows a typed +code, otherwise the default country).'],
+  ['defaultCountry', 'string', 'The country used for numbers typed without +code.'],
+  ['e164', 'string', 'The +digits form. Empty unless the number is valid.'],
+  ['national', 'string', 'The national significant number, digits only, with the trunk prefix removed.'],
+  ['valid', 'boolean', 'A valid number for its country.'],
+  ['possible', 'boolean', 'The length is plausible for the country (valid is stricter).'],
+  ['type', 'string | null', 'Number type code when valid. See the type codes below.'],
+  ['error', 'string | null', 'Why it is not valid. null when valid or empty. See the error codes below.'],
+  ['empty', 'boolean', 'Nothing has been typed.'],
+  ['touched', 'boolean', 'The field has been blurred (or setTouched(true) was called).'],
+  ['format(style)', 'string', 'Formatted number: "national", "international" or "e164". Returns "" when the number is not valid.'],
+]
+const errorRows: Row[] = [
+  ['too-short', 'Fewer digits than any valid number in this country.'],
+  ['too-long', 'More digits than any valid number in this country.'],
+  ['invalid-length', 'A length that no number in this country has (between the shortest and longest).'],
+  ['invalid', 'Right length, but not a number in any valid range.'],
+  ['unsupported-country', 'Typed a +code for a country you did not pass in.'],
+  ['empty', 'Returned by parse() for empty input. Field state uses null plus empty: true instead.'],
+]
+const typeRows: Row[] = [
+  ['f', 'Fixed line'], ['m', 'Mobile'], ['t', 'Toll free'], ['p', 'Premium rate'], ['s', 'Shared cost'],
+  ['v', 'VoIP'], ['n', 'Personal number'], ['g', 'Pager'], ['u', 'Universal access number'], ['x', 'Voicemail'],
+]
+const coreRows: Row[] = [
+  ['parse(input, countries, defaultCountry?)', 'Returns { country, countryCode, national, e164, possible, valid, type, error, format(style) }. A leading + (or 00) means international; otherwise defaultCountry is used and the trunk prefix is stripped.'],
+  ['isValid(input, countries, defaultCountry?)', 'Shortcut for parse(...).valid.'],
+  ['format(national, country, style)', 'Format national digits. Style is "national", "international" (default) or "e164".'],
+  ['formatAsYouType(raw, countries, defaultCountry?)', 'Returns { value, country, national }: the text to show for what has been typed so far.'],
+  ['mapCaret(oldValue, oldCaret, newValue)', 'Where the caret should go after reformatting: after the same number of digits as before.'],
+  ['isPossiblePrefix(national, country)', 'true if these national digits could still become a valid number. This is what strict mode uses.'],
+  ['canContinue(text, countries, defaultCountry?)', 'Like isPossiblePrefix, for text as typed (handles +code, trunk prefix and shared calling codes).'],
+  ['countryName(id, locale?)', 'Localized region name from Intl.DisplayNames.'],
+  ['flag(id)', 'Flag emoji from the region id.'],
+]
+
+const installCode = `npm i headless-phone-input`
+const vanillaCode = `import { attachPhoneInput } from 'headless-phone-input/dom'
+import SA from 'headless-phone-input/countries/SA'
+import AE from 'headless-phone-input/countries/AE'
+
+const input = document.querySelector('#phone')
+const { field, destroy } = attachPhoneInput(input, {
+  countries: [SA, AE],
+  defaultCountry: 'SA',
+  strict: true,
+})
+
+input.addEventListener('phonechange', (e) => {
+  const { valid, e164, error } = e.detail
+})
+
+form.addEventListener('submit', (e) => {
+  if (!field.isValid()) {
+    e.preventDefault()
+    input.focus()
+  }
+})`
+const reactCode = `import { usePhoneInput } from 'headless-phone-input/react'
+import SA from 'headless-phone-input/countries/SA'
+import AE from 'headless-phone-input/countries/AE'
+
+const countries = [SA, AE]
+
+export function PhoneField() {
+  const { inputProps, state, countryOptions, setCountry } = usePhoneInput({
+    countries,
+    defaultCountry: 'SA',
+  })
+
+  return (
+    <div>
+      <label htmlFor="phone">Mobile number</label>
+      <select aria-label="Country" value={state.country ?? ''} onChange={(e) => setCountry(e.target.value)}>
+        {countryOptions.map((c) => (
+          <option key={c.id} value={c.id}>{c.name} {c.dial}</option>
+        ))}
+      </select>
+      <input id="phone" aria-describedby="phone-error" {...inputProps} />
+      <p id="phone-error">{state.touched && state.error ? 'Enter a valid number' : ''}</p>
+    </div>
+  )
+}`
+const countriesCode = `import SA from 'headless-phone-input/countries/SA'     // static import (tree-shaken)
+import { loadCountry } from 'headless-phone-input/load'  // lazy import
+import callingCodes from 'headless-phone-input/calling-codes'
+
+const US = await loadCountry('US')
+callingCodes['1'] // ['US', 'AG', 'AI', 'AS', 'BB', 'BM', 'BS', 'CA', ...] main region first`
+const domEvents = `input.addEventListener('phonechange', (e) => e.detail)  // FieldState after an accepted change
+input.addEventListener('phoneblock',  (e) => e.detail)  // strict mode refused the input`
+const strictCode = `const field = createPhoneField({ countries: [SA], defaultCountry: 'SA', strict: true,
+  onBlock: ({ attempted }) => console.log('ignored', attempted) })
+
+field.setValue('2', 1)   // { value: '', caret: 0, blocked: true }
+field.setValue('5', 1)   // accepted
+field.setStrict(false)   // turn it off at runtime`
+const displayCode = `const { id, name, flag, dial } = field.getCountry()
+// { id: 'SA', name: 'Saudi Arabia', flag: '🇸🇦', dial: '+966' }
+
+// Build the markup yourself. Show only what you want, on whichever side:
+//   <div class="shell">
+//     <input … />
+//     <div class="affix">
+//       <span aria-hidden="true">{flag}</span> <span>{dial}</span>
+//       <select aria-label="Country">…</select>   <!-- native select laid over the visible part -->
+//     </div>
+//   </div>`
+const markupCode = `<label for="phone">Mobile number</label>
+<input id="phone" type="tel" inputmode="tel" autocomplete="tel"
+       aria-describedby="phone-hint phone-error" />
+<p id="phone-hint">Include the country code or pick a country.</p>
+<p id="phone-error" role="status"></p>   <!-- fill with your message after blur or submit -->`
+const dataCode = `# 1. replace the metadata with the latest from google/libphonenumber
+curl -L -o data/PhoneNumberMetadata.xml \\
+  https://raw.githubusercontent.com/google/libphonenumber/master/resources/PhoneNumberMetadata.xml
+# 2. regenerate the per-country modules
+npm run build:data
+# 3. verify
+npm test && npm run size`
+const tsCode = `import type { CountryData, FieldState, PhoneField, PhoneFieldOptions, ParseResult } from 'headless-phone-input'`
+
+const a11yDoes = [
+  ['type="tel", inputMode="tel", autoComplete="tel"', 'Phone keypad on mobile and browser autofill, set for you on the input.'],
+  ['aria-invalid', 'Set only after the field is blurred (or setTouched(true)), only when there is an error, and only when it is not empty. A screen reader is not told "invalid" while someone is still typing.'],
+  ['Caret stays put', 'Formatting and strict-mode rejections keep the caret after the same digit, so editing in the middle of a number does not jump to the end.'],
+  ['Nothing hidden', 'No generated markup, no live regions, no focus handling. There are no accessibility decisions made behind your back.'],
+  ['Strict mode is explainable', 'A blocked key reverts the value silently. onBlock and the phoneblock event let you tell the user why.'],
+]
+const a11yYou = [
+  ['A visible, associated label', 'Use <label for>, not a placeholder. A placeholder disappears as soon as someone types.'],
+  ['A name for the country control', 'A select, button or combobox needs an accessible name, for example aria-label="Country". A native select laid over a flag and code gives you keyboard and screen-reader support for free.'],
+  ['Hide decorative flags', 'Flag emoji should have aria-hidden="true", and the country name should be in the accessible name of the control instead.'],
+  ['Show errors as text', 'Render the message, connect it with aria-describedby, and do not rely on color alone. Show it after blur or submit, not on every keystroke.'],
+  ['Announce blocked input', 'If you use strict typing, put the onBlock message in an element with role="status" so people who cannot see the field revert are told why.'],
+  ['Focus on failure', 'On a failed submit, move focus to the field (or an error summary).'],
+  ['Visible focus on composite fields', 'When the country control sits inside the same box as the input, style the box with :focus-within and keep a visible focus ring on the control itself.'],
+  ['Big enough targets', 'WCAG 2.2 asks for at least 24 by 24 CSS pixels; aim for 44 on touch.'],
+  ['Keep numbers left to right', 'Put dir="ltr" on the input in right-to-left pages so digits and the + do not reorder.'],
+  ['Required fields', 'Use the required attribute (or aria-required) as well as any visual asterisk.'],
+]
+---
+<Base lang="en" title="Documentation: props, methods, accessibility" description="Documentation for headless-phone-input: install, options, methods, state, DOM and React adapters, strict typing, country prefix and postfix, accessibility, RTL and data updates." path="/docs/">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="/" aria-label="headless-phone-input home">headless-phone-input</a>
+    <nav aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/#demo">Demo</a>
+      <a href="https://www.npmjs.com/package/headless-phone-input" rel="noopener">npm</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>{toc.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ol>
+    </nav>
+
+    <main id="content">
+      <h1>Documentation</h1>
+      <p class="lead">Everything the package exposes, what it does for accessibility, and what it leaves to you. It is headless: it ships behaviour and state, never markup or CSS.</p>
+
+      <section id="install">
+        <h2>Install</h2>
+        <Code code={installCode} label="Install command" />
+        <p>ES modules only, with TypeScript types included. React is an optional peer dependency (version 17 or newer), needed only for the hook. There are no other dependencies.</p>
+        <p>Entry points: <code>headless-phone-input</code> (everything in core plus <code>createPhoneField</code>), <code>/core</code>, <code>/dom</code>, <code>/react</code>, <code>/load</code>, <code>/calling-codes</code> and <code>/countries/XX</code>.</p>
+      </section>
+
+      <section id="quick-start">
+        <h2>Quick start</h2>
+        <h3>Vanilla JavaScript</h3>
+        <Code code={vanillaCode} label="Vanilla JavaScript example" />
+        <h3>React</h3>
+        <Code code={reactCode} label="React example" />
+      </section>
+
+      <section id="countries">
+        <h2>Countries</h2>
+        <p>Each region is its own module, so your bundle contains only the countries you import. Module names are region ids (SA, GB, US, ...); there are 245. Pass the modules to the <code>countries</code> option.</p>
+        <p>Some regions share a calling code, such as +1 (US, CA and others) and +44 (GB and the Crown dependencies). Pass every region you support for that code, and the number itself decides which region it belongs to.</p>
+        <Code code={countriesCode} label="Importing countries" />
+      </section>
+
+      <section id="options">
+        <h2>Options (props)</h2>
+        <p>Passed to <code>createPhoneField</code>, <code>attachPhoneInput</code> and <code>usePhoneInput</code>.</p>
+        <div class="tbl" tabindex="0" role="region" aria-label="Options table">
+          <table>
+            <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <tbody>{optionRows.map((r) => <tr><th scope="row"><code>{r[0]}</code></th><td><code>{r[1]}</code></td><td>{r[2]}</td><td>{r[3]}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="methods">
+        <h2>Methods</h2>
+        <p>Returned by <code>createPhoneField</code>. The DOM adapter returns it as <code>field</code>, and the React hook as <code>field</code> (with a few of these re-exposed directly).</p>
+        <div class="tbl" tabindex="0" role="region" aria-label="Methods table">
+          <table>
+            <thead><tr><th scope="col">Method</th><th scope="col">Returns</th><th scope="col">Description</th></tr></thead>
+            <tbody>{methodRows.map((r) => <tr><th scope="row"><code>{r[0]}</code></th><td><code>{r[1]}</code></td><td>{r[2]}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="state">
+        <h2>State</h2>
+        <p>What <code>getState()</code> returns, what <code>onChange</code> receives, and what <code>subscribe</code> listeners get.</p>
+        <div class="tbl" tabindex="0" role="region" aria-label="State table">
+          <table>
+            <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+            <tbody>{stateRows.map((r) => <tr><th scope="row"><code>{r[0]}</code></th><td><code>{r[1]}</code></td><td>{r[2]}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <h3>Error codes</h3>
+        <div class="tbl" tabindex="0" role="region" aria-label="Error codes table">
+          <table>
+            <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
+            <tbody>{errorRows.map((r) => <tr><th scope="row"><code>{r[0]}</code></th><td>{r[1]}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p>Use these to write messages that help, for example "too short" instead of a generic "invalid number".</p>
+        <h3>Type codes</h3>
+        <div class="tbl" tabindex="0" role="region" aria-label="Type codes table">
+          <table>
+            <thead><tr><th scope="col">Code</th><th scope="col">Type</th></tr></thead>
+            <tbody>{typeRows.map((r) => <tr><th scope="row"><code>{r[0]}</code></th><td>{r[1]}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p>Some ranges are listed under more than one type by the source data, so a number can be reported as either.</p>
+      </section>
+
+      <section id="dom">
+        <h2>DOM adapter</h2>
+        <p><code>attachPhoneInput(input, options)</code> returns <code>{'{ field, destroy }'}</code>. It sets <code>type="tel"</code>, <code>inputmode="tel"</code> and (if you have not set one) <code>autocomplete="tel"</code>; formats while typing and pasting; keeps the caret; sets <code>aria-invalid</code> after blur and <code>data-valid</code> while valid; and takes the initial value from <code>options.value</code> or the input's current value. Calling <code>field.setCountry()</code> updates the input too. Call <code>destroy()</code> to remove its listeners.</p>
+        <Code code={domEvents} label="DOM events" />
+        <p>Both events bubble, and <code>detail</code> is the field state.</p>
+      </section>
+
+      <section id="react">
+        <h2>React hook</h2>
+        <p><code>usePhoneInput(options)</code> returns <code>state</code>, <code>field</code>, <code>country</code>, <code>setCountry</code>, <code>countryOptions</code> and <code>inputProps</code>. Spread <code>inputProps</code> on your own <code>&lt;input&gt;</code>: it includes <code>value</code>, <code>onChange</code>, <code>onBlur</code>, <code>ref</code>, <code>type</code>, <code>inputMode</code>, <code>autoComplete</code>, <code>aria-invalid</code> and <code>data-valid</code>. It renders correctly on the server, using the initial value.</p>
+        <p>Options are read once, on the first render. To change behaviour later use <code>field.setCountry()</code> or <code>field.setStrict()</code>, and keep the <code>countries</code> array stable (define it outside the component).</p>
+      </section>
+
+      <section id="strict">
+        <h2>Strict typing</h2>
+        <p>Off by default. With <code>strict: true</code> the field refuses input that can never become a valid number. For a Saudi number that starts with 5, typing 2 or 3 does nothing. The field keeps its previous value and caret.</p>
+        <Code code={strictCode} label="Strict typing example" />
+        <ul>
+          <li>Blocked: a wrong leading digit, a digit past the maximum length, a country code you did not load, and a pasted number that can never be valid (rejected as a whole).</li>
+          <li>Always allowed: deleting, cutting and the leading + while the country code is still being typed.</li>
+          <li>Not restricted: countries whose trunk prefix is rewritten while typing (for example Argentina and Brazil). Everything is allowed there rather than risking a wrong block.</li>
+          <li>It is only as current as the data: a brand new number range is blocked until you update (see Data and updates).</li>
+          <li>It adds about 1 kB gzip.</li>
+        </ul>
+      </section>
+
+      <section id="country-display">
+        <h2>Country prefix / postfix</h2>
+        <p>The package does not render a country picker, so the flag and code can sit before or after the number, inside the same box, showing only the flag, only the code, or both. <code>getCountry()</code> gives you the pieces and <code>countryOptions()</code> gives you the list.</p>
+        <Code code={displayCode} label="Country prefix and postfix example" />
+        <p>Flags are emoji (<code>flag(id)</code>). Some Windows setups render them as two letters. If that matters, use <code>id</code> to render your own flag images.</p>
+        <p>There is no built-in tick or red border. Call <code>field.isValid()</code> when you need to know, such as on submit or blur, and show errors your way.</p>
+      </section>
+
+      <section id="core">
+        <h2>Core functions</h2>
+        <p>No DOM, no framework. Import from <code>headless-phone-input</code> or <code>headless-phone-input/core</code>.</p>
+        <div class="tbl" tabindex="0" role="region" aria-label="Core functions table">
+          <table>
+            <thead><tr><th scope="col">Function</th><th scope="col">Description</th></tr></thead>
+            <tbody>{coreRows.map((r) => <tr><th scope="row"><code>{r[0]}</code></th><td>{r[1]}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <h3>TypeScript</h3>
+        <p>Types ship with the package, including each country module.</p>
+        <Code code={tsCode} label="TypeScript imports" />
+      </section>
+
+      <section id="accessibility">
+        <h2>Accessibility</h2>
+        <p>The package is headless, so accessibility is shared: it makes the behaviour accessible, and you make the markup accessible. This is what each side does.</p>
+        <h3>What the package does</h3>
+        <dl class="a11y">{a11yDoes.map((r) => <><dt><code>{r[0]}</code></dt><dd>{r[1]}</dd></>)}</dl>
+        <h3>What you need to do</h3>
+        <dl class="a11y">{a11yYou.map((r) => <><dt>{r[0]}</dt><dd>{r[1]}</dd></>)}</dl>
+        <h3>A minimal accessible field</h3>
+        <Code code={markupCode} label="Accessible markup example" />
+        <h3>What has been tested</h3>
+        <p>The demo site passes axe-core (WCAG 2.0, 2.1 and 2.2 A and AA, plus best practices) in an automated test, in English and Arabic, and the colors were checked for contrast. The library's own behaviour (aria-invalid timing and caret restore, for example) is covered by unit tests. The keyboard flow of the demo's native country select was only checked by hand, and nothing has been tested with real screen readers such as VoiceOver, NVDA or JAWS, so please test your own composed field with them.</p>
+      </section>
+
+      <section id="rtl">
+        <h2>RTL and i18n</h2>
+        <ul>
+          <li>Country names come from <code>Intl.DisplayNames</code> in the <code>locale</code> you pass, so there is no bundled translation data.</li>
+          <li>Keep the input <code>dir="ltr"</code> on right-to-left pages. A phone number is read left to right.</li>
+          <li>For prefix and postfix, use flex <code>order</code> or logical properties (<code>padding-inline-start</code>) so the control flips with the page direction.</li>
+          <li>Error messages and labels are yours, so write them in your own language and use the error codes to choose them.</li>
+        </ul>
+      </section>
+
+      <section id="data">
+        <h2>Data and updates</h2>
+        <p>Country data is derived from Google's libphonenumber metadata (Apache 2.0, see NOTICE) and compacted per country by <code>scripts/build.mjs</code>. Numbering plans change; to update:</p>
+        <Code code={dataCode} label="Updating the metadata" />
+        <p>Like every library built on this data, validation can lag behind real numbering plans, and some ranges are simplified upstream, so a few false positives are possible.</p>
+      </section>
+
+      <section id="limits">
+        <h2>Limits and not yet</h2>
+        <ul>
+          <li>Validation and formatting only: no geocoding, carrier lookup or short and emergency numbers.</li>
+          <li>No Vue adapter yet. The controller is framework-agnostic, so a wrapper is small.</li>
+          <li>International formatting uses Google's separators (for the US and Canada, <code>+1 650-253-0000</code>). libphonenumber-js uses spaces.</li>
+          <li>As-you-type formatting matches libphonenumber-js on about 97% of the international prefixes tested, not all of them. National-format typing has had less testing.</li>
+          <li>Placeholder example numbers are not included.</li>
+          <li>With all 245 countries the bundle is about 12% smaller than libphonenumber-js/max. The size advantage is for forms that support a handful of countries.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+  <footer class="foot"><p>Apache-2.0. Country data derived from Google libphonenumber.</p><p class="credit">Copyright © <span data-year>{new Date().getFullYear()}</span>. Made by Muhammad Imran Aslam.</p></footer>
+</Base>
+
+<style>
+  .skip { position: absolute; inset-inline-start: 8px; top: -60px; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 8px; z-index: 9; }
+  .skip:focus { top: 8px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 1180px; margin: 0 auto; padding: 20px 24px; flex-wrap: wrap; }
+  .brand { text-decoration: none; font: 600 15px var(--mono); }
+  .top nav { display: flex; gap: 20px; font-size: 15px; }
+  .top nav a { text-decoration: none; color: var(--ink-2); }
+  .top nav a:hover { color: var(--ink); text-decoration: underline; }
+  .layout { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; align-items: start; }
+  .toc { position: sticky; top: 16px; font-size: 14px; max-height: calc(100vh - 32px); overflow: auto; }
+  .toc p { font: 700 12px var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin: 0 0 10px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .toc a { display: block; padding: 5px 10px; border-radius: 8px; text-decoration: none; color: var(--ink-2); }
+  .toc a:hover { background: var(--paper-2); color: var(--ink); }
+  main { max-width: 820px; }
+  h1 { font-size: clamp(32px, 4vw, 44px); }
+  h2 { font-size: 28px; margin-top: 56px; padding-top: 8px; scroll-margin-top: 16px; }
+  h3 { font-size: 19px; margin: 28px 0 8px; }
+  .lead { font-size: 19px; color: var(--ink-2); margin: 14px 0 0; }
+  p, li { color: var(--ink); }
+  li { margin: 6px 0; }
+  code { font: 0.88em var(--mono); background: var(--paper-2); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+  .tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin: 14px 0 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { padding: 10px 14px; text-align: start; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { background: var(--paper-2); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); }
+  tbody th { font-weight: 600; white-space: nowrap; }
+  .tbl td:not(:last-child) code { white-space: nowrap; overflow-wrap: normal; }
+  .tbl td:not(:last-child) { min-width: max-content; }
+  .tbl td:last-child { min-width: 280px; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  .a11y { margin: 10px 0; display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .a11y dt { padding: 12px 16px 0; font-weight: 700; background: var(--paper); }
+  .a11y dd { margin: 0; padding: 2px 16px 12px; color: var(--ink-2); border-bottom: 1px solid var(--line); }
+  .a11y dd:last-child { border-bottom: 0; }
+  .foot p { margin: 4px 0; }
+  .credit { color: var(--ink); font-weight: 600; }
+  .foot { max-width: 1180px; margin: 0 auto; padding: 24px 24px 56px; color: var(--ink-2); font-size: 14px; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .toc { position: static; max-height: none; }
+    .toc ol { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  }
+</style>

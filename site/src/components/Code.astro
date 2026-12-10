@@ -1,0 +1,8 @@
+---
+interface Props { code: string; label: string }
+const { code, label } = Astro.props
+---
+<pre class="code" dir="ltr" tabindex="0" role="region" aria-label={label}><code>{code}</code></pre>
+<style>
+  .code { margin: 14px 0 22px; background: var(--code-bg); color: var(--code-ink); padding: 18px 20px; border-radius: 12px; overflow-x: auto; font: 14px/1.65 var(--mono); }
+</style>

@@ -1,0 +1,6 @@
+headless-phone-input
+Copyright (c) 2026-present Muhammad Imran Aslam
+This package's country data is derived from Google's libphonenumber
+(resources/PhoneNumberMetadata.xml), Copyright (C) The Libphonenumber Authors,
+licensed under the Apache License, Version 2.0. Data was transformed into a
+compact per-country format by scripts/build.mjs.
