@@ -15,7 +15,7 @@ const en = {
   title: 'Headless phone number input & validation for every country',
   description:
     'headless-phone-input is a tiny, unstyled phone number input and validator for 245 countries. Per-country imports, as-you-type formatting, TypeScript, React and vanilla JS. A lightweight libphonenumber alternative.',
-  nav: { toDark: 'Dark mode', toLight: 'Light mode', docs: 'Docs', demo: 'Demo', size: 'Size', code: 'Code', faq: 'FAQ', github: 'npm', switch: 'العربية', switchHref: '/ar/' },
+  nav: { toDark: 'Dark mode', toLight: 'Light mode', docs: 'Docs', demo: 'Demo', size: 'Size', code: 'Code', faq: 'FAQ', switch: 'العربية', switchHref: '/ar/' },
   hero: {
     eyebrow: 'headless-phone-input',
     h1: 'Headless phone number input & validation for every country',
@@ -131,7 +131,7 @@ const ar: typeof en = {
   title: 'حقل إدخال رقم الهاتف والتحقق منه لكل دولة، بدون تصميم جاهز',
   description:
     'headless-phone-input مكتبة صغيرة بلا واجهة جاهزة لإدخال أرقام الهاتف والتحقق منها في 245 دولة. استيراد لكل دولة على حدة، وتنسيق أثناء الكتابة، ودعم TypeScript وReact وJavaScript العادي. بديل خفيف لـ libphonenumber.',
-  nav: { toDark: 'الوضع الداكن', toLight: 'الوضع الفاتح', docs: 'التوثيق', demo: 'التجربة', size: 'الحجم', code: 'الكود', faq: 'أسئلة', github: 'npm', switch: 'English', switchHref: '/' },
+  nav: { toDark: 'الوضع الداكن', toLight: 'الوضع الفاتح', docs: 'التوثيق', demo: 'التجربة', size: 'الحجم', code: 'الكود', faq: 'أسئلة', switch: 'English', switchHref: '/' },
   hero: {
     eyebrow: 'headless-phone-input',
     h1: 'حقل رقم الهاتف والتحقق منه لكل دولة، بدون تصميم جاهز',
