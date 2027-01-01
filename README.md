@@ -2,6 +2,47 @@
 
 Headless phone number input and validation for **every country**. No markup, no CSS, no bundled country list: you design the UI, and you import only the countries you need. A tiny, tree-shakeable alternative to libphonenumber-based components.
 
+[Live demo](https://headless-phone-input.vercel.app/) · [Documentation](https://headless-phone-input.vercel.app/docs/)
+
+```sh
+npm i headless-phone-input
+```
+
+## React quick start
+
+Try `0512345678` for Saudi Arabia (+966) or `+92 300 1234567` for Pakistan (+92).
+The hook detects international numbers starting with `+`. This example also converts
+Arabic-Indic digits to ASCII when you type or paste.
+
+```jsx
+import { usePhoneInput } from 'headless-phone-input/react'
+import SA from 'headless-phone-input/countries/SA'
+import PK from 'headless-phone-input/countries/PK'
+
+export default function PhoneInput() {
+  const { inputProps, state } = usePhoneInput({ countries: [SA, PK], defaultCountry: 'SA' })
+
+  function handleChange(event) {
+    const input = event.target
+    if (/[٠-٩]/.test(input.value)) {
+      const caret = input.selectionStart
+      input.value = input.value.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x660))
+      input.setSelectionRange(caret, caret)
+    }
+    inputProps.onChange(event)
+  }
+
+  return (
+    <div>
+      <label>Phone <input {...inputProps} onChange={handleChange} /></label>
+      <output>{state.valid ? state.e164 : ''}</output>
+    </div>
+  )
+}
+```
+
+## JavaScript quick start
+
 ```js
 import { createPhoneField } from 'headless-phone-input'
 import SA from 'headless-phone-input/countries/SA'
@@ -60,14 +101,6 @@ gives `getState()`, `isValid()`, `getCountry()`, `setValue(raw, caret)`, `setCou
 import { attachPhoneInput } from 'headless-phone-input/dom'
 const { field, destroy } = attachPhoneInput(inputEl, { countries: [SA, GB] })
 inputEl.addEventListener('phonechange', (e) => console.log(e.detail.e164))
-```
-
-### React
-
-```jsx
-import { usePhoneInput } from 'headless-phone-input/react'
-const { inputProps, state, countryOptions, setCountry } = usePhoneInput({ countries: [SA, GB] })
-<input {...inputProps} />
 ```
 
 ## Strict mode: stop impossible digits as the user types
